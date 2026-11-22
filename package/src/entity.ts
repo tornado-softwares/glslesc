@@ -1,0 +1,19 @@
+import type { canvas } from "@/canvas";
+
+export abstract class entity {
+	x: number;
+	y: number;
+
+	on_update?: (dt: number) => void;
+
+	constructor(x: number = 0, y: number = 0) {
+		this.x = x;
+		this.y = y;
+	}
+
+	update(dt: number): void {
+		if (this.on_update) this.on_update(dt);
+	}
+
+	abstract draw(canvas: canvas): void;
+}

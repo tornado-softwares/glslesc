@@ -1,0 +1,63 @@
+{
+	"name": "glslesc",
+	"version": "0.0.1",
+	"description": "A fairly comprehensive system for creating hybrid, single-view scenes that combine the DOM, WebGL2 GLSL ES shaders, and 2D/3D objects enabling the creation of static or interactive graphics for your React websites.",
+	"type": "module",
+	"license": "Apache-2.0",
+	"author": "tornado-softwares",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/tornado-softwares/glslesc.git"
+	},
+	"homepage": "https://github.com/tornado-softwares/glslesc#readme",
+	"bugs": {
+		"url": "https://github.com/tornado-softwares/glslesc/issues"
+	},
+	"keywords": [
+		"webgl2",
+		"glsl",
+		"graphics",
+		"shader",
+		"2d",
+		"3d",
+		"canvas",
+		"react"
+	],
+	"files": [
+		"dist",
+		"README.md"
+	],
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch"
+	},
+	"peerDependencies": {
+		"typescript": "^7"
+	},
+	"devDependencies": {
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0"
+	},
+	"exports": {
+		"./camera": "./dist/camera.js",
+		"./canvas": "./dist/canvas.js",
+		"./components/prototype": "./dist/components/prototype.js",
+		"./components/react_node": "./dist/components/react_node.js",
+		"./data/color": "./dist/data/color.js",
+		"./data/shader": "./dist/data/shader.js",
+		"./data/texture": "./dist/data/texture.js",
+		"./engine": "./dist/engine.js",
+		"./entities/react_entity": "./dist/entities/react_entity.js",
+		"./entities/rect": "./dist/entities/rect.js",
+		"./entities/shader_rect": "./dist/entities/shader_rect.js",
+		"./entity": "./dist/entity.js",
+		"./layer": "./dist/layer.js",
+		"./mesh": "./dist/mesh/index.js",
+		"./mesh/geometry": "./dist/mesh/geometry.js",
+		"./mesh/scene": "./dist/mesh/scene.js",
+		"./scene": "./dist/scene.js",
+		"./utils/math3d": "./dist/utils/math3d.js",
+		"./utils/primitives": "./dist/utils/primitives.js",
+		"./package.json": "./package.json"
+	}
+}
