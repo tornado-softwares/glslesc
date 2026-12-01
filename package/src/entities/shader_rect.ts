@@ -14,9 +14,11 @@ export class shader_rect extends entity {
 	uniforms: shader_uniforms;
 	time: number = 0;
 	backdrop_padding: number;
+	static: boolean;
 
 	private readback_pixels: Uint32Array | null = null;
 	private readback_bytes: Uint8Array | null = null;
+	private static_cache: Uint32Array | null = null;
 
 	constructor(data: {
 		x?: number;
@@ -26,6 +28,7 @@ export class shader_rect extends entity {
 		shader: shader;
 		uniforms?: shader_uniforms;
 		backdrop_padding?: number;
+		static?: boolean;
 	}) {
 		super(data.x ?? 0, data.y ?? 0);
 		this.width = data.width;
@@ -33,9 +36,11 @@ export class shader_rect extends entity {
 		this.shader = data.shader;
 		this.uniforms = data.uniforms ?? {};
 		this.backdrop_padding = data.backdrop_padding ?? 0;
+		this.static = data.static ?? false;
 	}
 
 	override update(dt: number): void {
+		if (this.static) return;
 		this.time += dt;
 		super.update(dt);
 	}
@@ -48,6 +53,16 @@ export class shader_rect extends entity {
 		const region_width = end_x - start_x;
 		const region_height = end_y - start_y;
 		if (region_width <= 0 || region_height <= 0) return;
+		if (this.static && this.static_cache) {
+			this.blit_static_cache(
+				canvas,
+				start_x,
+				start_y,
+				region_width,
+				region_height,
+			);
+			return;
+		}
 		const shader: shader_instance = this.shader.instance(
 			canvas,
 			quad_vertex_source,
@@ -116,6 +131,74 @@ export class shader_rect extends entity {
 		canvas.context.drawArrays(canvas.context.TRIANGLE_STRIP, 0, 4);
 		this.read_back(canvas, start_x, start_y, region_width, region_height);
 		canvas.context.bindFramebuffer(canvas.context.FRAMEBUFFER, null);
+		if (this.static) {
+			this.static_cache = new Uint32Array(region_width * region_height);
+			this.copy_region(
+				canvas.pixels,
+				this.static_cache,
+				canvas.width,
+				start_x,
+				start_y,
+				region_width,
+				region_height,
+				true,
+			);
+		}
+	}
+
+	/** Re-renders a static rect on the next frame after its uniforms changed. */
+	invalidate(): void {
+		this.static_cache = null;
+	}
+
+	private blit_static_cache(
+		canvas: canvas,
+		start_x: number,
+		start_y: number,
+		region_width: number,
+		region_height: number,
+	): void {
+		this.copy_region(
+			this.static_cache!,
+			canvas.pixels,
+			canvas.width,
+			start_x,
+			start_y,
+			region_width,
+			region_height,
+			false,
+		);
+	}
+
+	private copy_region(
+		source: Uint32Array,
+		destination: Uint32Array,
+		destination_width: number,
+		start_x: number,
+		start_y: number,
+		region_width: number,
+		region_height: number,
+		read: boolean,
+	): void {
+		for (let row = 0; row < region_height; row++) {
+			const source_row = row * region_width;
+			if (read) {
+				destination.set(
+					source.subarray(
+						(start_y + row) * destination_width + start_x,
+						(start_y + row) * destination_width +
+							start_x +
+							region_width,
+					),
+					source_row,
+				);
+			} else {
+				destination.set(
+					source.subarray(source_row, source_row + region_width),
+					(start_y + row) * destination_width + start_x,
+				);
+			}
+		}
 	}
 
 	private bind_quad(
