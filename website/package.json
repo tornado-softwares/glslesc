@@ -5,16 +5,19 @@
 	"private": true,
 	"scripts": {
 		"dev": "waku dev",
-		"build": "waku build",
+		"build": "CLOUDFLARE=1 waku build",
 		"start": "waku start",
-		"typegen": "waku router typegen"
+		"typegen": "waku router typegen",
+		"deploy": "bun run build && wrangler deploy",
+		"preview": "bun run build && wrangler dev",
+		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"glslesc": "workspace:*",
-		"hono": "^4.13.17",
+		"hono": "^4.13.23",
 		"react": "~19.3.1",
 		"react-dom": "~19.3.1",
 		"react-server-dom-webpack": "~19.3.1",
@@ -26,6 +29,7 @@
 		"waku": "1.0.0-rc.5"
 	},
 	"devDependencies": {
+		"@cloudflare/vite-plugin": "^1.70.2",
 		"@rolldown/plugin-babel": "^0.2.4",
 		"@tailwindcss/vite": "4.3.3",
 		"@types/react": "^19.3.0",
@@ -34,6 +38,7 @@
 		"@vitejs/plugin-react": "^6.0.1",
 		"babel-plugin-react-compiler": "^1.0.0",
 		"tailwindcss": "^4.3.3",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3",
+		"wrangler": "^4.170.0"
 	}
 }

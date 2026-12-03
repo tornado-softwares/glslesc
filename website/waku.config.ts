@@ -4,6 +4,8 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import glsl from "vite-plugin-glsl";
 import { defineConfig } from "waku/config";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 export default defineConfig({
 	vite: {
 		resolve: {
@@ -17,10 +19,18 @@ export default defineConfig({
 			],
 		},
 		plugins: [
-			tailwindcss(),
-			react(),
-			babel({ presets: [reactCompilerPreset()] }),
-			glsl(),
-		],
+            tailwindcss(),
+            react(),
+            babel({ presets: [reactCompilerPreset()] }),
+            glsl(),
+            cloudflare({
+                viteEnvironment: {
+                    name: "rsc",
+                    childEnvironments: ["ssr"]
+                },
+
+                inspectorPort: false
+            })
+        ],
 	},
 });

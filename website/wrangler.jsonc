@@ -1,0 +1,15 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "glslesc-website",
+	"main": "./src/waku.server",
+	"compatibility_date": "2026-11-29",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+	},
+	"assets": {
+		"binding": "ASSETS",
+		"html_handling": "drop-trailing-slash",
+		"directory": "./dist/public",
+	},
+}
