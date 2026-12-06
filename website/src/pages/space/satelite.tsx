@@ -66,8 +66,14 @@ export default function HomePage() {
 		<main className="bg-black h-screen w-full grid place-items-center">
 			<PrototypeCanvas
 				resolution={{
-					width: typeof window === "undefined" ? 1920 : window.innerWidth,
-					height: typeof window === "undefined" ? 1080 : window.innerHeight,
+					width:
+						typeof window === "undefined"
+							? 1920
+							: window.innerWidth,
+					height:
+						typeof window === "undefined"
+							? 1080
+							: window.innerHeight,
 				}}
 				scene={(engine) => {
 					const orbitRadius = 1.32;

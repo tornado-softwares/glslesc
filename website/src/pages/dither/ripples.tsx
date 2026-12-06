@@ -13,8 +13,14 @@ export default function DitherRipplesPage() {
 		<main className="h-screen w-full bg-black">
 			<PrototypeCanvas
 				resolution={{
-					width: typeof window === "undefined" ? 1920 : window.innerWidth,
-					height: typeof window === "undefined" ? 1080 : window.innerHeight,
+					width:
+						typeof window === "undefined"
+							? 1920
+							: window.innerWidth,
+					height:
+						typeof window === "undefined"
+							? 1080
+							: window.innerHeight,
 				}}
 				scene={(engine) => {
 					return new scene([
