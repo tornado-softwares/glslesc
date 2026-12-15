@@ -39,10 +39,11 @@ export class shader_rect extends entity {
 		this.static = data.static ?? false;
 	}
 
-	override update(dt: number): void {
+	override update(dt: number, time?: number): void {
 		if (this.static) return;
-		this.time += dt;
-		super.update(dt);
+		if (typeof time === "number") this.time = time;
+		else this.time += dt;
+		super.update(dt, time);
 	}
 
 	draw(canvas: canvas): void {
@@ -187,8 +188,8 @@ export class shader_rect extends entity {
 					source.subarray(
 						(start_y + row) * destination_width + start_x,
 						(start_y + row) * destination_width +
-							start_x +
-							region_width,
+						start_x +
+						region_width,
 					),
 					source_row,
 				);

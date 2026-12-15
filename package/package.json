@@ -1,6 +1,6 @@
 {
 	"name": "glslesc",
-	"version": "0.0.2",
+	"version": "0.0.3",
 	"description": "A fairly comprehensive system for creating hybrid, single-view scenes that combine the DOM, WebGL2 GLSL ES shaders, and 2D/3D objects enabling the creation of static or interactive graphics for your React websites.",
 	"type": "module",
 	"license": "Apache-2.0",

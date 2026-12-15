@@ -1,25 +1,37 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { engine } from "@/engine";
 import type { scene } from "@/scene";
 
-export function prototype_canvas(data: {
+const CanvasComponent = (data: {
 	scene: (engine: engine, scale: number) => scene;
 	resolution: { width: number; height: number };
 	static?: boolean;
 	debug?: boolean;
+	time?: number;
+	manual?: boolean;
+	buffer_width?: number;
+	buffer_height?: number;
 	children?: ReactNode;
 	className?: string;
-}) {
+}) => {
 	const wrapper = useRef<HTMLDivElement>(null);
 	const canvas = useRef<HTMLCanvasElement>(null);
-	// buffer width in DEVICE pixels
+	const engineRef = useRef<engine | null>(null);
+
+	const sceneRef = useRef(data.scene);
+	sceneRef.current = data.scene;
+
+	const controlled = data.manual === true || data.time !== undefined;
+	const has_explicit_buffer =
+		data.buffer_width !== undefined && data.buffer_height !== undefined;
+
 	const [bufferWidth, setBufferWidth] = useState(0);
 
-	// 1. measure the real size in device pixels
 	useEffect(() => {
+		if (has_explicit_buffer) return;
 		const el = wrapper.current;
 		if (!el) return;
 		let timer: ReturnType<typeof setTimeout>;
@@ -38,10 +50,9 @@ export function prototype_canvas(data: {
 		try {
 			ro.observe(el, { box: "device-pixel-content-box" });
 		} catch {
-			ro.observe(el); // Safari fallback
+			ro.observe(el);
 		}
 		measure();
-		// zoom changes devicePixelRatio without always resizing the element
 		const onResize = () => measure();
 		window.addEventListener("resize", onResize);
 		return () => {
@@ -49,34 +60,50 @@ export function prototype_canvas(data: {
 			ro.disconnect();
 			window.removeEventListener("resize", onResize);
 		};
-	}, []);
+	}, [has_explicit_buffer]);
 
-	// 2. (re)create the engine at native resolution
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const c = canvas.current;
-		if (!c || bufferWidth <= 0) return;
-		const w = bufferWidth;
-		const h = Math.round(
-			(w * data.resolution.height) / data.resolution.width,
-		);
-		c.width = w;
-		c.height = h;
+		if (!c) return;
+
+		const width = has_explicit_buffer ? data.buffer_width! : bufferWidth;
+		if (width <= 0) return;
+		const height = has_explicit_buffer
+			? data.buffer_height!
+			: Math.round((width * data.resolution.height) / data.resolution.width);
+		c.width = width;
+		c.height = height;
+
 		const e = new engine(c, {
 			lod_fps: 10,
 			static: data.static ?? false,
 			debug: data.debug ?? false,
 			static_duration: 100,
+			manual: controlled,
 		});
-		e.play(data.scene(e, w / data.resolution.width));
-		return () => e.destroy();
+		engineRef.current = e;
+		e.play(sceneRef.current(e, width / data.resolution.width));
+		if (controlled) e.render_at(data.time ?? 0);
+		return () => {
+			engineRef.current = null;
+			e.destroy();
+		};
 	}, [
 		bufferWidth,
-		data.scene,
+		has_explicit_buffer,
+		data.buffer_width,
+		data.buffer_height,
+		controlled,
 		data.static,
 		data.debug,
 		data.resolution.width,
 		data.resolution.height,
 	]);
+
+	useLayoutEffect(() => {
+		if (!controlled || data.time === undefined) return;
+		engineRef.current?.render_at(data.time);
+	}, [controlled, data.time]);
 
 	return (
 		<div
@@ -117,3 +144,6 @@ export function prototype_canvas(data: {
 		</div>
 	);
 }
+
+export const prototype_canvas = CanvasComponent;
+export const PrototypeCanvas = CanvasComponent;

@@ -9,6 +9,7 @@ export type engine_options = {
 	static?: boolean;
 	static_duration?: number;
 	debug?: boolean;
+	manual?: boolean;
 };
 
 const running = new Set<engine>();
@@ -43,6 +44,8 @@ function unregister(e: engine): void {
 export class engine {
 	readonly canvas: canvas;
 
+	time = 0;
+
 	private readonly options: Required<engine_options>;
 	private active_scene: scene | null = null;
 	private playing = false;
@@ -68,6 +71,7 @@ export class engine {
 			static: options.static ?? false,
 			static_duration: options.static_duration ?? 5000,
 			debug: options.debug ?? false,
+			manual: options.manual ?? false,
 		};
 
 		this.canvas = new canvas(element);
@@ -104,7 +108,9 @@ export class engine {
 		this.frozen = false;
 		this.frame_count = 0;
 		this.fps_timer = 0;
+		this.time = 0;
 		this.sync();
+		if (this.options.manual) this.render_at(0);
 	}
 
 	stop(): void {
@@ -113,7 +119,12 @@ export class engine {
 	}
 	redraw(): void {
 		if (!this.active_scene) return;
-		this.tick(0);
+		this.tick(0, false);
+	}
+
+	render_at(time: number): void {
+		this.time = time;
+		this.tick(0, false);
 	}
 
 	destroy(): void {
@@ -149,7 +160,7 @@ export class engine {
 			}
 		}
 
-		this.tick(dt);
+		this.tick(dt, true);
 
 		if (this.options.static) {
 			if (this.started_at === null) this.started_at = now;
@@ -161,6 +172,7 @@ export class engine {
 	}
 
 	private sync(): void {
+		if (this.options.manual) return;
 		const should_run =
 			this.playing &&
 			this.visible &&
@@ -178,14 +190,15 @@ export class engine {
 		}
 	}
 
-	private tick(dt: number): void {
+	private tick(dt: number, advance: boolean): void {
 		if (!this.active_scene) return;
+		if (advance) this.time += dt;
 		this.canvas.clear(this.active_scene.background);
 		for (const layer of this.active_scene.layers) {
 			if (!layer.visible) continue;
 
 			for (const obj of layer.objects) {
-				obj.update(dt);
+				obj.update(dt, this.time);
 				obj.draw(this.canvas);
 			}
 		}
